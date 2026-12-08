@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>Canopy</name>
+  <description>Treehouse platforms among trees: tree bolts, floating brackets, beams, deck, railing and stair, with a bill of materials</description>
+  <version>0.1.0</version>
+  <date>2026-12-08</date>
+  <maintainer email="sandquist@gmail.com">David</maintainer>
+  <license file="LICENSE">LGPL-2.1-or-later</license>
+  <url type="repository" branch="main">https://github.com/sandbranch/FreeCAD-Canopy.git</url>
+  <icon>freecad/canopy/resources/icons/canopy.svg</icon>
+  <freecad-min>1.0</freecad-min>
+  <content>
+    <workbench>
+      <classname>CanopyWorkbench</classname>
+      <name>Canopy</name>
+      <subdirectory>./</subdirectory>
+      <description>Treehouse platforms among trees: tree bolts, floating brackets, beams, deck, railing and stair, with a bill of materials</description>
+    </workbench>
+  </content>
+</package>

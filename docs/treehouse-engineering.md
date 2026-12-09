@@ -84,9 +84,9 @@ Boverket), so these are makers' and builders' published practice.
   The earlier BBR gave 0.9 m, 1.1 m recommended on balconies (snippet).
 - US IRC (snippet): guard over a 30 in drop, 36 in high, 4 in sphere rule;
   riser at most 7-3/4 in, tread at least 10 in.
-- Sweden, permits (snippet of Boverket): a court treated a 6 m2 tree hut on
-  two trees plus posts, with walls and roof, as a building (it qualified as
-  an Attefall house). Current limits not verified.
+- Sweden, permits: now verified, and the law changed on 2025-12-01: see
+  [swedish-rules-for-tree-houses.md](swedish-rules-for-tree-houses.md)
+  (the tree hut case is Nacka MMD P 6951-16).
 
 Floating bracket travel: no published figure; Canopy's default of 50 mm each
 way is an assumption.

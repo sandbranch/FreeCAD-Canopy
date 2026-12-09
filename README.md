@@ -1,14 +1,19 @@
 # Canopy: treehouse platforms for FreeCAD
 
-A FreeCAD workbench for treehouse platforms among one to four trees. It
-models the trees, the tree attachment bolts, the steel brackets (one tree
-static, the rest floating), the beams, joists, deck, railing and a ladder or
-stair. Everything is a parametric solid. A bill of materials comes with the
-load on every bolt and the rule checks.
+A FreeCAD workbench for treehouse platforms and tree houses among one to
+four trees. It models the trees as measured (oval, leaning, curved and
+forked trunks), how each tree carries the platform (tree attachment bolts,
+tree screws, a cable from a bolt higher up, or posts beside the tree with
+no tree contact), the steel brackets (one tree static, the rest floating),
+the beams, joists, deck, railing, a ladder or stair, and an optional cabin
+with framed walls, sheathing and a gable or shed roof. Everything is a
+parametric solid. A bill of materials comes with the load on every bolt
+and post, the rule checks and notes.
 
 ![Two trees](docs/images/canopy_two_trees.png)
+![A two-tree house](docs/images/canopy_house.png)
 
-Version 0.1, a first step. It is meant for planning and drawing, not as a
+Version 0.2. It is meant for planning and drawing, not as a
 structural design: see "What it does not do".
 
 ## Presets
@@ -19,14 +24,50 @@ structural design: see "What it does not do".
 | Three trees, triangle deck | 500, 480, 520 mm, 3.6 m apart | 2.6 m | 14.5 m2, corners cut | 6 x TAB 6x12 | 12.2 kN (2.9 x) |
 | Four trees, square deck | 460 to 520 mm, 3 m square | 2.8 m | 17.6 m2 | 4 x TAB 6x12 | 15.9 kN (2.2 x) |
 | One tree with knee braces | 600 mm beech | 2.2 m | 6.2 m2 | 4 x TAB 6x12 (2 under the beams, 2 brace shoes) | 7.1 kN (5.0 x) |
+| Two-tree house with a cabin | 2 x 600 mm, 4.4 m apart | 2.4 m | 14.3 m2, cabin 2.4 x 2.0 m, gable roof | 4 x TAB 6x12 | 17.0 kN (2.1 x), with the cabin (5.9 kN) and roof snow (8.4 kN at S0 1.5) |
+| One tree on posts, round the trunk | 550 mm birch, untouched | 2.0 m | 8.4 m2, trunk through the deck | none: 4 posts on footings, braced | 7.9 kN on a post |
+| Two trees, one on a cable | 520 and 500 mm, 4.2 m apart | 2.4 m | 9.9 m2 | 2 x TAB 6x12 with static brackets, 2 x TAB 6x12 holding 10 mm cables | 9.3 kN (3.8 x) |
+| Organic trees, measured | an oval, leaning, curving oak; a forked beech | 2.4 m | 9.5 m2 | 4 x TAB 6x12, travel from the bolt height | 8.9 kN (4.0 x) |
 
 The four-tree preset comes up a stair with closed risers; the others have a
 ladder. Every value stays editable in the property view: tree positions,
-diameters, taper and lean, the bolt type, beam and joist sections, the
-growth gaps, bracket travel, railing, stair.
+diameters, taper and lean or measured sections, each tree's attachment,
+the bolt type, beam and joist sections, the growth gaps, bracket travel,
+railing, stair, the cabin and the ground snow load.
+
+![Posts round a trunk](docs/images/canopy_posts.png)
+![Cable suspension](docs/images/canopy_cable_detail.png)
+![Measured trees](docs/images/canopy_organic.png)
+![A trunk through a shed roof](docs/images/canopy_roof_trunk.png)
 
 ## How it is built
 
+- **Trees as they grow.** A tree is either a tapered, leaning trunk (DBH,
+  taper, lean) or a stack of measured sections: height, centre offset from
+  the base, two diameters and an angle (an oval), and whether the wood is
+  sound there. The solid between two sections is their convex hull, so
+  curved, swollen and oval trunks are exact. A fork splits the tree into
+  stems, each its own stack. Positions can come from tape distances
+  between trunks (least squares, with the misfit reported) and a bearing;
+  sections from a CSV file (`tree,stem,z,dx,dy,d1,d2,angle,sound`).
+- **How each tree carries the platform** (a property per tree):
+  - tree bolt (TAB), below;
+  - tree screw of the GTS type: 74 mm cylinder, 40 mm shaft, with its
+    maker's species classes, the 11 cm lever its rating is for, and
+    trunks over 35 cm;
+  - cable: the beam hangs plumb from a TAB higher on the trunk (eye,
+    10 mm wire rope, DIN 1480 turnbuckle, beam fitting), through the deck
+    opening round the trunk, which leaves room to sway. The platform can
+    move; the report says the TAB is in shear at rest and pulled out as
+    the cable tilts;
+  - posts: no tree contact at all. Posts stand under the beams to either
+    side of the tree on concrete piers and pads, with post bases, knee
+    braces along the beam and cross braces between facing posts. With
+    posts, every bracket floats.
+
+  Padded slings are not offered: anything left round a trunk girdles it.
+  The patented variants in the attachment doc (overgrowth sleeves,
+  particular threads and brackets) are not modelled.
 - **Tree bolts** (TAB, treehouse attachment bolt) leave the trunk radially
   and horizontally. The coarse thread is in the trunk and the 3 in collar is
   sunk flush with the bark; the perch carries the bracket, a washer and a nut.
@@ -50,8 +91,19 @@ growth gaps, bracket travel, railing, stair.
 - **Railing**: posts and balusters on the outside of the rim, under a top
   rail. A ladder or stair comes up through a gap in it.
 
+- **Cabin** (optional): sole and top plates, studs at 600, corner posts,
+  a door and windows with king studs, lintels, sills and cripples, 22 mm
+  exterior boarding cut round the openings, and a gable roof (ridge board
+  on ridge posts) or a shed roof: rafters, roof boards, roofing. A trunk
+  inside the cabin passes through the roof: the rafters stop at trimmers
+  round it and the boards and roofing keep the cabin gap (a flexible
+  collar closes it). The cabin's weight and the roof snow (EN 1991-1-3
+  mu1: 0.8 up to 30 degrees, times the ground snow S0) go into the load
+  path.
+
 No part overlaps another; only the bolts go into their own trunks. FreeCAD
-drills the trunks for the bolts and the nuts for the perches.
+fuses each tree's pieces, drills the trunks for the bolts, and the nuts and
+cable eyes for the perches.
 
 ## The rules, and where each comes from
 
@@ -76,6 +128,13 @@ practice.
 | Railing | 1.1 m by default; balusters at most 100 mm apart, upright only so the lowest 0.8 m cannot be climbed; a warning when there is no guard over 762 mm | BFS 2024:9 (Sweden), older BBR 1.1 m on balconies, IRC 30 in |
 | Stair | rise at most 197 mm, going at least 254 mm; closed risers (openings at most 100 mm) | IRC; BFS 2024:9 |
 | Species | warnings for poplar, willow (take bolts badly), ash, elm, spruce (disease, bark beetle) | arborist on Houzz; thetreehouse.shop |
+| Tree screws | 3.8 t on oak, ash, beech, 1.5 t otherwise; not poplar, horse chestnut, willow; trunk over 35 cm; rated at an 11 cm lever; a third of that sideways | thetreehouse.shop |
+| Cables | wire rope breaking force over 5 x the load; turnbuckle permissible load; at least 4 ft of cable; plumb, off the bark | PFEIFER EN 12385-4 sheet; Machinery Directive (a lifting convention); DIN 1480; thetreehouseguide.com |
+| Footings | 700 mm deep, 300 mm piers; a note inside 12 x stem diameter of a tree (dig by hand, keep roots over 4 cm) | thetreehouse.shop; BS 5837 via the Woodland Trust; ISA |
+| Forks | bolts one stem diameter below a fork (**an assumption**: no published figure found); louder with included bark | Bartlett, Wikipedia (included bark is weak) |
+| Unsound wood | a warning for a bolt in a section marked unsound | the measured sections |
+| Roof snow | mu 0.8 x S0 up to 30 degrees, to 0 at 60; a warning when 0.8 S0 on the open deck tops 3.1 kPa | EN 1991-1-3 Table 5.2; BFS 2024:6 |
+| Swedish permits | a roofed tree house is a building; the report gives area and ridge height against the komplementbyggnad limits (30 m2, 4.0 m in a detaljplan) | PBL, Boverket, Nacka MMD P 6951-16 ([docs](docs/swedish-rules-for-tree-houses.md)) |
 
 The bolt loads come from a lever-rule estimate. Each 100 mm cell of deck
 goes along its joist line to the beams under it, then along each beam to
@@ -84,23 +143,31 @@ engineering calculation.
 
 ## What it does not do (yet)
 
-- No beam or joist span check: the span tables were not verified.
-- No wind, snow or sway analysis. No posts to the ground, cable suspension
-  or GTS-style triangles on several trees.
-- No cabin or roof. In Sweden a treehouse with walls and a roof can count
-  as a building (Boverket cites a court case); check the planning rules.
+- No beam, joist or rafter span check: the span tables were not verified.
+- No wind or sway analysis; loads are characteristic values added up,
+  without combination factors.
+- Scanned trunks: FreeCAD 26.3's `Mesh.crossSections` cuts a mesh into
+  polylines (checked), so sections could be taken from a scanned trunk;
+  not built yet.
+- In Sweden a tree house with a roof is a building: read
+  [docs/swedish-rules-for-tree-houses.md](docs/swedish-rules-for-tree-houses.md)
+  and ask the municipality.
 - An arborist should look at the trees before anything is built.
 
 ## Commands
 
 - **Treehouse platform** (`Canopy_New`): pick a preset.
-- **Bill of materials** (`Canopy_Bill`): prints the bolt loads, the timber
-  by section and length, the bolts and brackets, and the warnings in the
-  report view. It can also save them as CSV.
+- **Bill of materials** (`Canopy_Bill`): prints the bolt and post loads,
+  the timber by section and length, the bolts, brackets, cable gear,
+  footings and the cabin, the notes and the warnings in the report view.
+  It can also save them as CSV.
+- Measured trees: fill `Sections` (or point `SectionsFile` at a CSV) and
+  `TreeDistances` ("1 2 3600" per line, centre to centre at
+  `SurveyHeight`) in the property view.
 
 ## Tests
 
-`python3 -m pytest tests` runs the pure tests (49).
+`python3 -m pytest tests` runs the pure tests (111).
 `tests/run_freecad_tests.sh` then runs the headless and GUI tests against
 the Flatpak FreeCAD, in a throwaway FreeCAD home under `tests/out/fchome`.
 See [CLAUDE.md](CLAUDE.md) for the measured results.

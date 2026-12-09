@@ -41,10 +41,10 @@ def gap_clashes(cp, kinds, grow, tol=1e-3):
     bad = []
     top = cp.spec.deck_height + cp.spec.trunk_above
     for i, t in enumerate(cp.spec.trees):
-        tp = M.trunk_planes(t, 0.0, top, grow)
-        for k in kinds:
-            for q in cp.parts[k]:
-                c = C.convex(tp + q.planes)
-                if c is not None and c.volume > tol:
-                    bad.append((i, q.tag, round(c.volume, 3)))
+        for tp in M.trunk_pieces(t, top, grow):
+            for k in kinds:
+                for q in cp.parts[k]:
+                    c = C.convex(tp + q.planes)
+                    if c is not None and c.volume > tol:
+                        bad.append((i, q.tag, round(c.volume, 3)))
     return bad

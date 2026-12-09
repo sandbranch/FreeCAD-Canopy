@@ -48,9 +48,13 @@ def test_nothing_but_bolts_touches_a_trunk(built):
 
 def test_exactly_one_static_tree(built):
     name, cp = built
-    static = {b.tree for b in cp.bolts if not b.floating}
+    brk = [b for b in cp.bolts if b.role == "bracket"]
+    static = {b.tree for b in brk if not b.floating}
+    if cp.posts:
+        assert static == set()          # with posts every bracket floats
+        return
     assert static == {cp.spec.static_tree}
-    for b in cp.bolts:
+    for b in brk:
         assert b.floating == (b.tree != cp.spec.static_tree)
 
 
@@ -70,7 +74,7 @@ def test_beams_rest_on_their_brackets(built):
     name, cp = built
     bw, bd = H.BEAMS[cp.spec.beam]
     for b in cp.bolts:
-        if b.lower:
+        if b.role != "bracket":
             continue
         top = next(q for q in cp.parts["Brackets"] if q.tag == ("plate", b.id, "top"))
         beam = [q for q in cp.parts["Beams"] if q.tag[1] == b.beam]
@@ -79,8 +83,8 @@ def test_beams_rest_on_their_brackets(built):
 
 def test_loads_add_up(built):
     name, cp = built
-    total = sum(b.load for b in cp.bolts)
-    expect = cp.area * H.LIVE_LOAD + cp.self_weight
+    total = sum(b.load for b in cp.bolts) + sum(q.load for q in cp.posts)
+    expect = cp.area * H.LIVE_LOAD + cp.self_weight + cp.cabin_weight + cp.snow
     assert total == pytest.approx(expect, rel=1e-9)
 
 

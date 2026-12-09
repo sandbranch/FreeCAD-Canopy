@@ -58,6 +58,39 @@ try:
     c.Tree2Lean, c.Tree2LeanDirection = 4, 200
     check("Two leaning trees", c)
 
+    # Measured trees: the organic preset placed by tape distances and its
+    # sections read back from a CSV file.
+    c.Preset = "Organic trees, measured"
+    doc.recompute()
+    from freecad.canopy import survey as SV
+    csv_path = os.path.join(U.OUT, "sections.csv")
+    SV.write_sections(csv_path, M.organic_trees())
+    c.Sections = []
+    c.SectionsFile = csv_path
+    log.check(len(c.Sections) == 1 + sum(len(t.sections) + sum(len(s) for s in t.stems) for t in M.organic_trees()),
+              "sections read from CSV")
+    c.TreeDistances = ["1 2 4015"]
+    c.Bearing = 85.7
+    sol = check("Organic trees, taped", c)
+    sp = F.spec_of(c)
+    import math
+    d = math.dist(sp.trees[0].centre(1300.0)[:2], sp.trees[1].centre(1300.0)[:2])
+    log.check(abs(d - 4015) < 1e-6, f"trees placed by the tape: {d:.3f} mm, residual {c.SurveyResidual}")
+
+    # A trunk through a shed roof, on posts.
+    c.Preset = "One tree on posts, round the trunk"
+    c.Cabin, c.Roof, c.RoofPitch, c.CabinWidth, c.CabinDepth = True, "shed", 15, 2400, 2400
+    c.BeamSpread, c.Overhang, c.DoorWall, c.TrunkAbove, c.Tree1Diameter = 750, 500, 3, 4500, 450
+    check("One-tree house on posts, shed roof", c)
+
+    # Scanned trunks: does this FreeCAD's mesh give sections (a note, not a feature)?
+    import Mesh
+    m = Mesh.createCylinder(250.0, 3000.0, True, 1.0, 36)
+    m.rotate(0, -math.pi / 2, 0)
+    secs = m.crossSections([((0, 0, 1000.0), (0, 0, 1.0))], 1e-3)
+    log(f"Mesh.crossSections: {len(secs)} plane(s), {len(secs[0])} polyline(s), "
+        f"{len(secs[0][0]) if secs[0] else 0} points")
+
     path = os.path.join(U.OUT, "canopy_test.FCStd")
     doc.saveAs(path)
     App.closeDocument(doc.Name)

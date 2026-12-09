@@ -33,9 +33,10 @@ def _selected():
 class NewCanopyCommand:
     def GetResources(self):
         return {"Pixmap": ICON, "MenuText": "Treehouse platform",
-                "ToolTip": "A treehouse platform among one to four trees: tree bolts with one static "
-                "and the rest floating brackets, beams beside the trunks, joists, deck boards round "
-                "the trunks, a railing and a ladder or stair. Pick a preset; every value stays "
+                "ToolTip": "A treehouse platform among one to four trees, each held by tree bolts, tree "
+                "screws, a cable from a bolt above, or posts beside it; beams beside the trunks, joists, "
+                "deck boards round the trunks, a railing, a ladder or stair, and an optional cabin. Trees "
+                "can be measured: sections, forks and tape distances. Pick a preset; every value stays "
                 "editable"}
 
     def IsActive(self):

@@ -150,10 +150,10 @@ def test_tree_screw():
     cp = M.build(M.Spec(trees=(M.Tree(0, 0, 500, attach="tree screw"), M.Tree(3600, 0, 500))))
     assert cp.warnings == []
     clean(cp)
-    assert {b.hw for b in cp.bolts if b.tree == 0} == {"Tree screw 74/40"}
+    assert {b.hw for b in cp.bolts if b.tree == 0} == {"GTS Allstar 2.0"}
     assert "rules out poplar" in warn(trees=(M.Tree(0, 0, 500, attach="tree screw", species="poplar"),
                                              M.Tree(3600, 0, 500)))
-    assert "over 35 cm" in warn(trees=(M.Tree(0, 0, 330, attach="tree screw"), M.Tree(3600, 0, 500)))
+    assert "35 cm and more" in warn(trees=(M.Tree(0, 0, 330, attach="tree screw"), M.Tree(3600, 0, 500)))
     assert "lever arm" in warn(trees=(M.Tree(0, 0, 500, attach="tree screw"), M.Tree(3600, 0, 500)),
                                beam_spread=40.0)
     # spruce is in the low class: rated 1.5 t

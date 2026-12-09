@@ -144,7 +144,7 @@ class Spec:
     deck_height: float = 2400.0           # top of the deck boards
     static_tree: int = 0
     bolt: str = "TAB 3x9"                 # trees on tree bolts, and the TABs that hold cables
-    screw: str = "Tree screw 74/40"       # trees on tree screws
+    screw: str = "GTS Allstar 2.0"        # trees on tree screws
     beam: str = "2 x 45x220"
     joist: str = "45x170"
     joist_spacing: float = 600.0
@@ -465,7 +465,7 @@ def hex_nut(o, axis, flats, s0, s1, tag):
     return convex(pl, tag)
 
 
-TAG_KIND = {"trunk": "Trees", "thread": "Bolts", "collar": "Bolts", "perch": "Bolts", "washer": "Bolts",
+TAG_KIND = {"trunk": "Trees", "thread": "Bolts", "stem": "Bolts", "collar": "Bolts", "perch": "Bolts", "washer": "Bolts",
             "nut": "Bolts", "plate": "Brackets", "uhmw": "Brackets", "postbase": "Brackets", "beam": "Beams",
             "brace": "Braces", "joist": "Joists", "header": "Joists", "rim": "Joists", "deck": "Deck",
             "post": "Railing", "baluster": "Railing", "toprail": "Railing", "stringer": "Stair",
@@ -486,7 +486,7 @@ def allowed(ta, tb, bolt_tree):
     the trunk), a nut, washer or eye on its own perch (drilled too), and the
     pieces of one trunk (FreeCAD fuses them)."""
     for a, b in ((ta, tb), (tb, ta)):
-        if a[0] == "trunk" and b[0] in ("thread", "collar", "perch") and bolt_tree[b[1]] == a[1]:
+        if a[0] == "trunk" and b[0] in ("thread", "stem", "collar", "perch") and bolt_tree[b[1]] == a[1]:
             return True
         if a[0] == "perch" and b[0] in ("nut", "washer", "eye") and a[1] == b[1]:
             return True
@@ -657,6 +657,14 @@ def build(spec):
             s = extent_all(pieces[t], bm.n, zslab(zlo, zhi))
             if s is not None:
                 need = max(need, s[1] + spec.gap_beam)
+        # A collar sunk only part way (the makers' "halfway") stands out of
+        # the bark: the bracket and beam start past its face.
+        for b in mine:
+            bo = H.BOLTS[b.hw]
+            if bo.proud > 0:
+                sb = ray_exit_all(pieces[b.tree], b.origin, b.axis)
+                face = V.dot(bm.n, b.origin) + (sb + bo.proud + 10.0) * V.dot(bm.n, b.axis)
+                need = max(need, face)
         bm.D = need + spec.beam_spread
 
     # Deck outline: edges (m, d), m . x <= d.
@@ -718,16 +726,25 @@ def build(spec):
         b.s_plane = beams[b.beam].D - V.dot(a, o)
         s0, s1 = b.s_plane, b.s_plane + bw
         sb = b.s_bark
-        parts.append(rod(o, a, bolt.thread_d / 2, sb - bolt.collar_len - bolt.thread_len, sb - bolt.collar_len,
-                         ("thread", b.id)))
-        parts.append(rod(o, a, bolt.collar_d / 2, sb - bolt.collar_len, sb, ("collar", b.id), 24))
-        parts.append(rod(o, a, rp, sb, sb + bolt.usable, ("perch", b.id), 24))
+        # In the tree: thread, smooth stem, the sunk part of the collar; out of
+        # it: the rest of the collar, then the perch from the collar's face.
+        c0 = sb - bolt.depth
+        st = c0 - bolt.stem_len
+        parts.append(rod(o, a, bolt.thread_d / 2, st - bolt.thread_len, st, ("thread", b.id)))
+        if bolt.stem_len > 0:
+            parts.append(rod(o, a, bolt.stem_d / 2, st, c0, ("stem", b.id), 24))
+        face = sb
+        if bolt.collar_len > 0:
+            face = c0 + bolt.collar_len
+            parts.append(rod(o, a, bolt.collar_d / 2, c0, face, ("collar", b.id), 24))
+        parts.append(rod(o, a, rp, face, face + bolt.usable, ("perch", b.id), 24))
+        avail = bolt.proud + bolt.usable           # past the bark
         if b.role == "cable":
             sc = s0 + bw / 2
             need = sc + 25.0 - sb
-            if need > bolt.usable + 1e-6:
+            if need > avail + 1e-6:
                 warnings.append(f"Bolt {b.id + 1} (tree {b.tree + 1}): the {bolt.name} perch is too short for "
-                                f"the cable's eye: it needs {need:.0f} mm past the bark, it has {bolt.usable:.0f}")
+                                f"the cable's eye: it needs {need:.0f} mm past the bark, it has {avail:.0f}")
             parts.append(local_box(o, a, u, UP, sc - 25.0, sc + 25.0, -12.0, 12.0, -(rp + rp_eye), rp + 8.0,
                                    ("eye", b.id)))
             C = V.add(o, V.mul(a, sc))
@@ -736,10 +753,13 @@ def build(spec):
         hz, hu, uh, top, side = bdims(b)
         parts.append(rod(o, a, bolt.perch_d * 1.1, s1, s1 + washer_t, ("washer", b.id), 24))
         parts.append(hex_nut(o, a, bolt.perch_d * 1.5, s1 + washer_t, s1 + washer_t + nut_t, ("nut", b.id)))
-        if s1 + washer_t + nut_t > sb + bolt.usable + 1e-6:
+        if s1 + washer_t + nut_t > sb + avail + 1e-6:
             warnings.append(f"Bolt {b.id + 1} (tree {b.tree + 1}): the {bolt.name} perch is too short: the "
                             f"growth gap, a {bw:.0f} mm bracket and the nut need "
-                            f"{s1 + washer_t + nut_t - sb:.0f} mm past the bark, it has {bolt.usable:.0f}")
+                            f"{s1 + washer_t + nut_t - sb:.0f} mm past the bark, it has {avail:.0f}")
+        if s0 < sb + bolt.proud - 1e-6:
+            warnings.append(f"Bolt {b.id + 1} (tree {b.tree + 1}): the {bolt.name} collar stands "
+                            f"{bolt.proud:.0f} mm out of the bark, into the growth gap: the bracket sits on it")
         bx = lambda u0_, u1_, w0, w1, tag: local_box(o, a, u, UP, s0, s1, u0_, u1_, w0, w1, tag)  # noqa
         parts.append(bx(-hu, hu, hz + uh, top, ("plate", b.id, "top")))
         parts.append(bx(-hu, hu, -hz - tp, -hz, ("plate", b.id, "bottom")))
@@ -1186,8 +1206,9 @@ def _check_trees(cp):
                 w.append(f"Tree {i + 1}: the tree screw's maker rules out {t.species} (poor wound healing)")
         for b in mine:
             dia = 2 * t.radius(b.z)
-            if b.hw in H.SCREWS:
-                least, why = H.SCREW_MIN_D, "the tree screw's maker asks for over 35 cm"
+            if H.BOLTS[b.hw].min_trunk > 0:
+                bo = H.BOLTS[b.hw]
+                least, why = bo.min_trunk, f"the {bo.name} maker asks for {bo.min_trunk / 10:.0f} cm and more"
             elif single:
                 least, why = 300.0, "30 cm for a one-tree house"
             else:
@@ -1218,7 +1239,7 @@ def _check_trees(cp):
                              "under 16 in (406 mm)")
         for b in mine:
             bolt = H.BOLTS[b.hw]
-            reach = b.s_bark - (bolt.collar_len + bolt.thread_len)
+            reach = b.s_bark - bolt.in_tree
             if reach < 0:
                 w.append(f"Tree {i + 1}: bolt {b.id + 1} reaches {-reach:.0f} mm past the trunk's centre line")
         if t.included_bark and t.fork_z is None:
@@ -1227,7 +1248,8 @@ def _check_trees(cp):
 
 def _screw_rating(cp, b):
     t = cp.spec.trees[b.tree]
-    return H.BOLTS[b.hw].rated_n if t.species in H.SCREW_VERY_HIGH else H.SCREW_LOW_N
+    bo = H.BOLTS[b.hw]
+    return bo.rated_n if t.species in H.SCREW_VERY_HIGH else (bo.rated_low_n or H.SCREW_LOW_N)
 
 
 def _loads(cp):
@@ -1356,9 +1378,10 @@ def _loads(cp):
                 cp.warnings.append(f"Bolt {b.id + 1} (tree {b.tree + 1}, tree screw) carries {b.load / 1000:.1f} kN, "
                                    f"over the maker's {r / 1000:.1f} kN for {spec.trees[b.tree].species}")
             lever = b.s_plane + H.BEAMS[spec.beam][0] / 2 - b.s_bark
-            if lever > H.SCREW_LEVER + 1e-6:
-                cp.warnings.append(f"Bolt {b.id + 1} (tree screw): the beam's centre is {lever:.0f} mm from the "
-                                   f"bark, past the {H.SCREW_LEVER:.0f} mm lever arm its rating is for")
+            arm = bolt.rated_lever or H.SCREW_LEVER
+            if lever > arm + 1e-6:
+                cp.warnings.append(f"Bolt {b.id + 1} ({bolt.name}): the beam's centre is {lever:.0f} mm from the "
+                                   f"bark, past the {arm:.0f} mm lever arm its rating is for")
         elif bolt.rated_n:
             if b.load > bolt.rated_n:
                 cp.warnings.append(f"Bolt {b.id + 1} carries {b.load / 1000:.1f} kN, over the maker's "
@@ -1629,7 +1652,7 @@ PRESETS = {
     "Two trees": Spec(),
     "Three trees, triangle deck": Spec(trees=(Tree(0, 0, 500), Tree(3600, 0, 480), Tree(1800, 3118, 520)),
                                        deck_height=2600.0, overhang=300.0, bolt="TAB 6x12", stair_edge=1),
-    "Four trees, square deck": Spec(trees=(Tree(0, 0, 480), Tree(3000, 0, 500), Tree(3000, 3000, 460),
+    "Four trees, square deck": Spec(trees=(Tree(0, 0, 480), Tree(3000, 0, 500), Tree(3000, 3000, 500),
                                            Tree(0, 3000, 520)), deck_height=2800.0, overhang=200.0,
                                     end_margin=600.0, stair="stair", stair_edge=1, bolt="TAB 6x12",
                                     joist="45x195"),

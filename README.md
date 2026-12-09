@@ -21,13 +21,13 @@ structural design: see "What it does not do".
 | Preset | Trees | Deck top | Deck | Bolts | Most load on a bolt |
 | --- | --- | --- | --- | --- | --- |
 | Two trees | 2 x 500 mm, 3.6 m apart | 2.4 m | 9.0 m2 | 4 x TAB 3x9 | 8.5 kN (2.4 x under its tested failure load) |
-| Three trees, triangle deck | 500, 480, 520 mm, 3.6 m apart | 2.6 m | 14.5 m2, corners cut | 6 x TAB 6x12 | 12.2 kN (2.9 x) |
-| Four trees, square deck | 460 to 520 mm, 3 m square | 2.8 m | 17.6 m2 | 4 x TAB 6x12 | 15.9 kN (2.2 x) |
-| One tree with knee braces | 600 mm beech | 2.2 m | 6.2 m2 | 4 x TAB 6x12 (2 under the beams, 2 brace shoes) | 7.1 kN (5.0 x) |
-| Two-tree house with a cabin | 2 x 600 mm, 4.4 m apart | 2.4 m | 14.3 m2, cabin 2.4 x 2.0 m, gable roof | 4 x TAB 6x12 | 17.0 kN (2.1 x), with the cabin (5.9 kN) and roof snow (8.4 kN at S0 1.5) |
+| Three trees, triangle deck | 500, 480, 520 mm, 3.6 m apart | 2.6 m | 14.9 m2, corners cut | 6 x TAB 6x12 | 13.0 kN (2.7 x) |
+| Four trees, square deck | 480 to 520 mm, 3 m square | 2.8 m | 18.1 m2 | 4 x TAB 6x12 | 16.4 kN (2.2 x) |
+| One tree with knee braces | 600 mm beech | 2.2 m | 6.8 m2 | 4 x TAB 6x12 (2 under the beams, 2 brace shoes) | 8.0 kN (4.5 x) |
+| Two-tree house with a cabin | 2 x 600 mm, 4.4 m apart | 2.4 m | 14.9 m2, cabin 2.4 x 2.0 m, gable roof | 4 x TAB 6x12 | 17.3 kN (2.1 x), with the cabin (5.9 kN) and roof snow (8.4 kN at S0 1.5) |
 | One tree on posts, round the trunk | 550 mm birch, untouched | 2.0 m | 8.4 m2, trunk through the deck | none: 4 posts on footings, braced | 7.9 kN on a post |
-| Two trees, one on a cable | 520 and 500 mm, 4.2 m apart | 2.4 m | 9.9 m2 | 2 x TAB 6x12 with static brackets, 2 x TAB 6x12 holding 10 mm cables | 9.3 kN (3.8 x) |
-| Organic trees, measured | an oval, leaning, curving oak; a forked beech | 2.4 m | 9.5 m2 | 4 x TAB 6x12, travel from the bolt height | 8.9 kN (4.0 x) |
+| Two trees, one on a cable | 520 and 500 mm, 4.2 m apart | 2.4 m | 10.5 m2 | 2 x TAB 6x12 with static brackets, 2 x TAB 6x12 holding 10 mm cables | 9.9 kN (3.6 x) |
+| Organic trees, measured | an oval, leaning, curving oak; a forked beech | 2.4 m | 9.9 m2 | 4 x TAB 6x12, travel from the bolt height | 9.3 kN (3.8 x) |
 
 The four-tree preset comes up a stair with closed risers; the others have a
 ladder. Every value stays editable in the property view: tree positions,
@@ -52,9 +52,9 @@ railing, stair, the cabin and the ground snow load.
   sections from a CSV file (`tree,stem,z,dx,dy,d1,d2,angle,sound`).
 - **How each tree carries the platform** (a property per tree):
   - tree bolt (TAB), below;
-  - tree screw of the GTS type: 74 mm cylinder, 40 mm shaft, with its
-    maker's species classes, the 11 cm lever its rating is for, and
-    trunks over 35 cm;
+  - tree screw (GTS Allstar 2.0, Top 2.0, Friend 2.0 or Free 2.0), each
+    with its maker's ratings for softwood and hardwood, the lever arm
+    the rating is for, and the least trunk;
   - cable: the beam hangs plumb from a TAB higher on the trunk (eye,
     10 mm wire rope, DIN 1480 turnbuckle, beam fitting), through the deck
     opening round the trunk, which leaves room to sway. The platform can
@@ -69,8 +69,16 @@ railing, stair, the cabin and the ground snow load.
   The patented variants in the attachment doc (overgrowth sleeves,
   particular threads and brackets) are not modelled.
 - **Tree bolts** (TAB, treehouse attachment bolt) leave the trunk radially
-  and horizontally. The coarse thread is in the trunk and the 3 in collar is
-  sunk flush with the bark; the perch carries the bracket, a washer and a nut.
+  and horizontally: coarse thread, smooth stem and the collar sunk as far
+  as its maker says (Treehouse Supplies sinks a 6 in collar 3 in, so the
+  rest stands out of the bark and the bracket starts past it); the perch
+  carries the bracket, a washer and a nut.
+- **Hardware catalogue**: the bolt and the screw are chosen by maker and
+  model, with the dimensions their makers publish (Treehouse Supplies TABs
+  and CoreTAB, TreehouseBrackets.com TABs, Garnier Limb models, GTS tree
+  screws). Values a maker does not publish are marked as ours in
+  `freecad/canopy/hardware.py`; the sources, read on 2026-12-09, are in
+  `docs/hardware-catalogue.md`.
 - **Brackets** are steel boxes round the perch, with the beam bolted on top.
   The static tree's brackets fit the perch. On every other tree the box is
   slotted along the beam by the travel each way, with a UHMW slide plate.

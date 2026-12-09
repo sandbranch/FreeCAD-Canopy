@@ -31,29 +31,114 @@ class Bolt:
     thread_d: float     # coarse thread (spindle) inside the tree
     thread_len: float
     collar_d: float
-    collar_len: float   # sunk into the trunk, flush with the bark
-    usable: float       # perch length usable outside the bark
+    collar_len: float   # the whole collar (boss)
+    usable: float       # perch length usable outside the collar face
     fail_n: float = 0.0       # tested to failure in oak (TABs), newton; 0 = none published
-    rated_n: float = 0.0      # maker's stated capacity (GTS), newton
+    rated_n: float = 0.0      # maker's stated capacity at its best (GTS: hardwood), newton
     note: str = ""
+    sunk: float = -1.0        # collar depth into the trunk; -1: the whole collar, flush with the bark
+    stem_len: float = 0.0     # smooth stem between the collar and the coarse thread
+    stem_d: float = 0.0
+    maker: str = ""
+    url: str = ""
+    nut: str = ""             # nut thread on the perch
+    rated_low_n: float = 0.0  # tree screws: the low wood class (softwood)
+    rated_lever: float = 0.0  # tree screws: the lever arm the rating is for, from the bark
+    min_trunk: float = 0.0    # the maker's least trunk diameter, mm
+
+    @property
+    def depth(self):
+        """Collar sunk depth."""
+        return self.collar_len if self.sunk < 0 else self.sunk
+
+    @property
+    def proud(self):
+        """Collar standing out of the bark."""
+        return self.collar_len - self.depth
+
+    @property
+    def in_tree(self):
+        return self.depth + self.stem_len + self.thread_len
 
 
+TS = "Treehouse Supplies (US)"
+TS_URL = "https://www.treehousesupplies.com/products/tab-powder-coated"
+TYCA = "TreehouseBrackets.com (TyCa Industries, US)"
+GL = "Garnier, Out 'n' About Treesort (US)"
+GTS = "TheTreehouse.Shop (GTS, Germany)"
+KG = 9.81
+
+# Catalogue: every number from the maker's pages (docs/hardware-catalogue.md,
+# read 2026-12-09, most through the crawl service) unless the note says ours.
 BOLTS = {
-    "TAB 1x9": Bolt("TAB 1x9", 1.25 * IN, 1.22 * IN, 4.5 * IN, 3 * IN, 1 * IN, 8 * IN,
-                    fail_n=3000 * LBF, note="TSS sizes, TSF failure load"),
-    "TAB 3x9": Bolt("TAB 3x9", 1.25 * IN, 1.22 * IN, 4.5 * IN, 3 * IN, 1.75 * IN, 8 * IN,
-                    fail_n=4500 * LBF, note="TSS sizes (collar sunk 1.5 to 2 in), TSF failure load"),
-    "TAB 6x12": Bolt("TAB 6x12", 1.25 * IN, 1.22 * IN, 4.5 * IN, 3 * IN, 3.5 * IN, 11 * IN,
-                     fail_n=8000 * LBF, note="TSS sizes (collar sunk 3 to 4 in), TSHD shaft, TSF failure load"),
-    "TAB 6x12 HD": Bolt("TAB 6x12 HD", 1.75 * IN, 1.72 * IN, 4.5 * IN, 3 * IN, 3.5 * IN, 11 * IN,
-                        note="TSHD; no failure load published"),
-    "Tree screw 74/40": Bolt("Tree screw 74/40", 40.0, 36.0, 120.0, 74.0, 80.0, 250.0, rated_n=3800 * 9.81,
-                             note="GTS type (Allstar 2.0): shaft 40, cylinder 74 sunk 80 mm, 36 mm pilot 20 cm "
-                                  "deep (GTS FAQ); rated 1.5 to 3.8 t by species at an 11 cm lever arm; "
-                                  "the arm length outside is assumed"),
-    "GTS (metric)": Bolt("GTS (metric)", 40.0, 40.0, 150.0, 74.0, 60.0, 250.0, rated_n=3800 * 9.81,
-                         note="GTS shaft and cylinder and capacity; thread length, sunk depth and "
-                              "arm length assumed"),
+    # Treehouse Supplies: install guide (collar sunk "halfway", 2 in of smooth
+    # stem at the 1-1/8 in bit, 4 in of coarse thread at the 1 in bit) and
+    # product pages (perch, spindle, usable length); failure loads in oak (TSF).
+    "TAB 1x9": Bolt("TAB 1x9", 1.25 * IN, 1.22 * IN, 4 * IN, 3 * IN, 1 * IN, 8 * IN, fail_n=3000 * LBF,
+                    sunk=1 * IN, stem_len=2 * IN, stem_d=1.125 * IN, maker=TS, url=TS_URL,
+                    note="stem diameter is the bit's"),
+    "TAB 3x9": Bolt("TAB 3x9", 1.25 * IN, 1.22 * IN, 4 * IN, 3 * IN, 3 * IN, 8 * IN, fail_n=4500 * LBF,
+                    sunk=1.5 * IN, stem_len=2 * IN, stem_d=1.125 * IN, maker=TS, url=TS_URL,
+                    note="collar sunk 1.5 in (guide; the page says 1.5 to 2)"),
+    "TAB 6x12": Bolt("TAB 6x12", 1.25 * IN, 1.22 * IN, 4 * IN, 3 * IN, 6 * IN, 11 * IN, fail_n=8000 * LBF,
+                     sunk=3 * IN, stem_len=2 * IN, stem_d=1.125 * IN, maker=TS, url=TS_URL,
+                     note="collar sunk 3 in (guide; the page says 3 to 4)"),
+    "TAB 6x12 HD": Bolt("TAB 6x12 HD", 1.75 * IN, 1.72 * IN, 4 * IN, 3 * IN, 6 * IN, 11 * IN,
+                        sunk=3 * IN, stem_len=2 * IN, stem_d=1.625 * IN, maker=TS,
+                        url="https://www.treehousesupplies.com/products/6x12-heavy-duty-tab-powder-coated",
+                        note="no failure load published"),
+    "TAB 3x4 HD": Bolt("TAB 3x4 HD", 1.75 * IN, 1.72 * IN, 4 * IN, 3 * IN, 3 * IN, 3.25 * IN,
+                       sunk=1.5 * IN, stem_len=2 * IN, stem_d=1.625 * IN, maker=TS,
+                       note="usable perch ours (4 in total); not for floating brackets (maker)"),
+    "CoreTAB 1.75 x 15": Bolt("CoreTAB 1.75 x 15", 1.25 * IN, 1.5 * IN, 4 * IN, 1.75 * IN, 2 * IN, 8 * IN,
+                              sunk=2 * IN, maker=TS,
+                              note="collar length ours (sunk flush, 2 in); 'ideal for' up to 100 sq ft"),
+    # TyCa: product pages (perch, collar, overall, sunk depth); the 6 in in the
+    # tree is overall less perch and collar, its smooth part not published.
+    "TyCa 1.25x6-C1": Bolt("TyCa 1.25x6-C1", 1.25 * IN, 1.25 * IN, 6 * IN, 3 * IN, 1 * IN, 6 * IN,
+                           sunk=1 * IN, maker=TYCA, nut="1-1/4-12", note="usable is the whole perch"),
+    "TyCa 1.25x9-C1": Bolt("TyCa 1.25x9-C1", 1.25 * IN, 1.25 * IN, 6 * IN, 3 * IN, 1 * IN, 9 * IN,
+                           sunk=1 * IN, maker=TYCA, nut="1-1/4-12", note="usable is the whole perch"),
+    "TyCa 1.25x9-C3": Bolt("TyCa 1.25x9-C3", 1.25 * IN, 1.25 * IN, 6 * IN, 3 * IN, 3 * IN, 9 * IN,
+                           sunk=2.25 * IN, maker=TYCA, nut="1-1/4-12", note="sunk 2 to 2.5 in"),
+    "TyCa 1.25x12-C6": Bolt("TyCa 1.25x12-C6", 1.25 * IN, 1.25 * IN, 6 * IN, 3 * IN, 6 * IN, 12 * IN,
+                            sunk=4.75 * IN, maker=TYCA, nut="1-1/4-12", note="sunk 4.5 to 5 in"),
+    "TyCa PRO 1.75x12-C6": Bolt("TyCa PRO 1.75x12-C6", 1.75 * IN, 1.75 * IN, 6 * IN, 3 * IN, 6 * IN, 12 * IN,
+                                sunk=4.75 * IN, maker=TYCA, nut="1-3/4-12",
+                                note="sunk depth ours (as the 1.25 in C6)"),
+    # Garnier Limb: overall, perch and boss per model; the 1-1/4 in diameter
+    # from the brackets; boss diameter and sunk depth not published (ours).
+    "GL Standard": Bolt("GL Standard", 1.25 * IN, 1.25 * IN, 5.25 * IN, 3 * IN, 1 * IN, 6 * IN, maker=GL,
+                        url="https://treehouses.com/garnier-limb-gl-standard/",
+                        note="boss diameter (3 in) and flush boss ours"),
+    "GL 15 in, 9 in perch": Bolt("GL 15 in, 9 in perch", 1.25 * IN, 1.25 * IN, 5 * IN, 3 * IN, 1 * IN, 9 * IN,
+                                 maker=GL, note="boss diameter and flush boss ours"),
+    "GL 18 in, 12 in perch": Bolt("GL 18 in, 12 in perch", 1.25 * IN, 1.25 * IN, 5 * IN, 3 * IN, 1 * IN, 12 * IN,
+                                  maker=GL, note="boss diameter and flush boss ours"),
+    "GL 17 in, 3 in boss": Bolt("GL 17 in, 3 in boss", 1.25 * IN, 1.25 * IN, 5 * IN, 3 * IN, 3 * IN, 9 * IN,
+                                maker=GL, note="boss diameter and flush boss ours"),
+    "GL 24 in, 4 in boss": Bolt("GL 24 in, 4 in boss", 1.25 * IN, 1.25 * IN, 6 * IN, 3 * IN, 4 * IN, 14 * IN,
+                                maker=GL, note="boss diameter and flush boss ours"),
+    # GTS tree screws: shaft, drilling depth (FAQ), ratings at the stated lever
+    # arm (low class softwood, very high class e.g. oak), least trunk. Thread
+    # length, cylinder length and the arm outside are not published: ours.
+    "GTS Allstar 2.0": Bolt("GTS Allstar 2.0", 40.0, 40.0, 120.0, 74.0, 80.0, 250.0, rated_n=3800 * KG,
+                             rated_low_n=1500 * KG, rated_lever=110.0, min_trunk=350.0, maker=GTS,
+                             url="https://thetreehouse.shop/en/products/baumhaus-schraube-gts-allstar",
+                             note="cylinder 74 mm sunk 80 mm, 36 mm auger 20 cm deep in all (FAQ); "
+                                  "the arm outside (250 mm) ours"),
+    "GTS Top 2.0": Bolt("GTS Top 2.0", 40.0, 40.0, 175.0, 40.0, 0.0, 200.0, rated_n=2100 * KG,
+                        rated_low_n=900 * KG, rated_lever=110.0, min_trunk=300.0, maker=GTS,
+                        note="a top plate bears on the trunk (not drawn); 36 mm auger 17.5 cm (FAQ); arm ours"),
+    "GTS Friend 2.0": Bolt("GTS Friend 2.0", 40.0, 40.0, 170.0, 40.0, 0.0, 150.0, rated_n=1700 * KG,
+                           rated_low_n=700 * KG, rated_lever=60.0, min_trunk=300.0, maker=GTS,
+                           note="an auxiliary screw (maker); 36 mm auger 17 cm; arm ours"),
+    "GTS Free 2.0": Bolt("GTS Free 2.0", 34.5, 34.5, 140.0, 34.5, 0.0, 175.0, rated_n=1400 * KG,
+                         rated_low_n=600 * KG, rated_lever=70.0, maker=GTS,
+                         note="stainless; the beam slides straight on; platforms ideally under 10 m2; arm ours"),
+    "GTS (metric)": Bolt("GTS (metric)", 40.0, 40.0, 150.0, 74.0, 60.0, 250.0, rated_n=3800 * KG,
+                         rated_low_n=1500 * KG, rated_lever=110.0, min_trunk=350.0, maker=GTS,
+                         note="kept for older documents: use GTS Allstar 2.0"),
 }
 
 # Doubled 2x beams and solid sections: (width across, depth), mm.
@@ -80,7 +165,10 @@ SPECIES = ("oak", "beech", "maple", "birch", "pine", "spruce", "larch", "ash", "
            "willow", "horse chestnut", "other")
 
 # Tree screws (GTS type), thetreehouse.shop, checked 2026-12-09.
-SCREWS = ("Tree screw 74/40",)
+SCREWS = ("GTS Allstar 2.0", "GTS Top 2.0", "GTS Friend 2.0", "GTS Free 2.0")
+# Names used by documents saved before the catalogue (2026-12-09).
+OLD_NAMES = {"Tree screw 74/40": "GTS Allstar 2.0"}
+BOLTS.update({old: BOLTS[new] for old, new in OLD_NAMES.items()})
 SCREW_EXCLUDED = ("poplar", "horse chestnut", "willow")   # "unsuitable for drilling due to poor wound healing"
 SCREW_VERY_HIGH = ("oak", "ash", "beech")                 # wood class rated 3.8 t; the low class 1.5 t
 SCREW_LOW_N = 1500 * 9.81                                 # 1.5 t: the low class, and used for every class

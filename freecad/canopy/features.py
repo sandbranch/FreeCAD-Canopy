@@ -128,7 +128,7 @@ FLAGS = [
     ("windows", "Windows", "Cabin", "A window in each wall without the door"),
 ]
 ENUMS = [("bolt", "Bolt", "Brackets", "Tree attachment bolt (sizes and test loads: see README)",
-          [k for k in H.BOLTS if k not in H.SCREWS]),
+          [k for k in H.BOLTS if k not in H.SCREWS and k not in H.OLD_NAMES]),
          ("screw", "Screw", "Brackets", "Trees on tree screws: the screw", list(H.SCREWS)),
          ("beam", "Beam", "Deck", "Main beams, doubled or solid", list(H.BEAMS)),
          ("joist", "Joist", "Deck", "Joists and rim", list(H.JOISTS)),
@@ -270,6 +270,15 @@ class Canopy:
 
     def onDocumentRestored(self, obj):
         self.setup(obj)
+        # Documents from before the hardware catalogue: widen the Bolt and
+        # Screw lists and rename the old tree screw.
+        for _, prop, _, _, values in ENUMS:
+            if prop in ("Bolt", "Screw") and prop in obj.PropertiesList:
+                cur = str(getattr(obj, prop))
+                cur = H.OLD_NAMES.get(cur, cur)
+                if list(obj.getEnumerationsOfProperty(prop)) != list(values):
+                    setattr(obj, prop, list(values))
+                setattr(obj, prop, cur if cur in values else values[0])
 
     def onChanged(self, obj, prop):
         if _restoring(obj) or "Warnings" not in obj.PropertiesList or getattr(self, "_setting", False):
@@ -363,7 +372,7 @@ def solids_of(cp):
     for i, ss in sorted(pieces.items()):
         s = ss[0] if len(ss) == 1 else ss[0].fuse(ss[1:]).removeSplitter()
         holes = [bp[k] for b in cp.bolts if b.tree == i for bp in [bolt_parts[b.id]]
-                 for k in ("thread", "collar", "perch")]
+                 for k in ("thread", "stem", "collar", "perch")]
         trunks.append(s.cut(Part.makeCompound(holes)) if holes else s)
     shapes["Trees"] = [x for t in trunks for x in t.Solids]
     for kind in ("Bolts", "Cables"):

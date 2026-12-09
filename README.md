@@ -1,5 +1,7 @@
 # Canopy: treehouse platforms for FreeCAD
 
+Website: https://sandbranch.github.io/FreeCAD-Canopy/
+
 A FreeCAD workbench for treehouse platforms and tree houses among one to
 four trees. It models the trees as measured (oval, leaning, curved and
 forked trunks), how each tree carries the platform (tree attachment bolts,

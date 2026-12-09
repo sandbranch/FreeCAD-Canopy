@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canopy for FreeCAD</title>
+<meta name="claude:search" content="The website of Canopy, a free FreeCAD workbench for treehouse platforms and tree houses among one to four measured trees. It shows how trees are modelled, the ways a tree carries a platform, the cabin, the rules with their sources, the presets and how to install it. Deep forest-green bands with fresh-leaf accents and large 3D renders, like a forester's field sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a maker's project site, careful with trees and loads
+   IDEA a forester's field sheet: deep forest bands, bark and fresh leaf, numbered plates of measured trees
+   PICTURE two plates in the first screen: an open platform between two trees and a tree house with a cabin
+   COLOUR forest green ground for bands, white sheets for renders, bark brown support, fresh leaf accent
+   TYPE Barlow Condensed for titles, Barlow for text (shared with the Dome site)
+   LAYOUT title and key figures across the top, the two plates beneath; phone: title, plates stacked, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181c);--ink:light-dark(#1b1e22,#e9e6e1);--mute:light-dark(#5b6068,#a7abb2);--band:#1d3a28;--band2:#26493a;--bandink:#eef1e6;--wood:#a9c25d;--wood2:light-dark(#4f6b1d,#b9d06f);--glass:#d9a066;--rule:light-dark(#e2ddd5,#2c3036);--sheet:#ffffff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--wood2)}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,72px)}
+h2{font-size:clamp(32px,4vw,46px);margin-bottom:14px}
+h3{font-size:24px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.dark{background:var(--band);color:var(--bandink)}
+.dark a{color:#c9de86}
+.dark .mute{color:#b9bcc2}
+.mute{color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:var(--band);color:var(--bandink);border-bottom:1px solid #2f5240}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:10px max(5vw,16px)}
+nav b{font:700 24px "Barlow Condensed",sans-serif;margin-right:auto;color:#fff}
+nav b span{color:var(--wood)}
+nav a{color:#d8d4cc;text-decoration:none;font-weight:500;padding:8px 0}
+nav a:hover,nav a:focus-visible{color:#fff;text-decoration:underline}
+.hero .lede{font-size:19px;max-width:60ch;color:#d9d5ce;margin-top:16px}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+.figs div{border-top:2px solid var(--wood);padding-top:6px}
+.figs strong{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap}
+.figs span{color:#b9bcc2;font-size:14.5px}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px}
+.plate{background:var(--sheet);border-radius:6px;overflow:hidden;color:#1b1e22}
+.plate img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.plate p{margin:0;padding:10px 14px 12px;font-size:15px;max-width:none}
+.plate p b{font-family:"Barlow Condensed",sans-serif;font-size:19px;margin-right:6px;color:#5a3a1e}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:4px;background:var(--wood);color:#1b1e22 !important;font-weight:600;text-decoration:none}
+.btn.ghost{background:transparent;color:#f1ede6 !important;border:1.5px solid #6b7078}
+.btn:focus-visible{outline:3px solid var(--glass);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:start}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+figure{margin:0;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.dark figure{border-color:#2f5240}
+figure img{width:100%;aspect-ratio:16/10;object-fit:cover}
+figcaption{padding:9px 12px 11px;font-size:14.5px;line-height:1.45;color:#3c4148}
+figcaption b{color:#1b1e22}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.dark th,.dark td{border-color:#36584a}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+.dark th{color:#b9bcc2}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul{padding-left:20px;margin:0 0 14px}
+li{margin-bottom:6px;max-width:70ch}
+code{font-size:.92em;background:light-dark(#f3efe8,#23272d);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.dark code{background:#2c4b3b}
+pre{background:#1b1e22;color:#e9e6e1;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:14px;line-height:1.5}
+.cols{columns:2 300px;column-gap:40px}
+.cols li{break-inside:avoid}
+.note{border-left:3px solid var(--wood);padding:4px 0 4px 14px;color:var(--mute);font-size:15px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.top,.two,footer .wrap{grid-template-columns:minmax(0,1fr)}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.plates,.grid,.grid.four{grid-template-columns:minmax(0,1fr)}nav .wrap{gap:0 14px}nav a{font-size:15px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);text-align:left;color:var(--mute);flex:none;max-width:45%}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Canopy <span>for FreeCAD</span></b><a href="#trees">Trees</a><a href="#carry">Attachments</a><a href="#cabin">Cabin</a><a href="#rules">Rules</a><a href="#presets">Presets</a><a href="#install">Install</a><a href="https://github.com/sandbranch/FreeCAD-Canopy">GitHub</a></div></nav>
+
+<header class="band dark hero"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Tree houses that fit the trees you have</h1>
+      <p class="lede">A free FreeCAD workbench for treehouse platforms and tree houses among one to four trees. Model the trunks as measured, choose how each tree carries the platform, and get every beam, bolt and board as a solid, with the load on every bolt and the rule checks.</p>
+      <div class="btns"><a class="btn" href="#install">Install it</a><a class="btn ghost" href="https://github.com/sandbranch/FreeCAD-Canopy">Source on GitHub</a></div>
+    </div>
+    <div class="figs">
+      <div><strong>1 to 4</strong><span>trees, oval, leaning, curved or forked</span></div>
+      <div><strong>4 ways</strong><span>to carry a platform: bolt, screw, cable, posts</span></div>
+      <div><strong>8 presets</strong><span>from two trees to a house with a cabin</span></div>
+      <div><strong>LGPL-2.1</strong><span>free to use, change and share</span></div>
+    </div>
+  </div>
+  <div class="plates">
+    <div class="plate"><img src="img/canopy_two_trees.jpg" alt="A treehouse platform between two trees on tree attachment bolts"><p><b>1</b>Two trees, 3.6 m apart: one static bracket, the other floating.</p></div>
+    <div class="plate"><img src="img/canopy_house.jpg" alt="A tree house with a cabin and gable roof between two trees"><p><b>2</b>A two-tree house: a framed cabin with a gable roof on the deck.</p></div>
+  </div>
+</div></header>
+
+<section class="band" id="trees"><div class="wrap">
+  <div class="two">
+    <div>
+      <h2>Trees as they grow</h2>
+      <p>A tree is a tapered, leaning trunk, or a stack of measured sections: height, centre offset, two diameters and an angle for an oval, and whether the wood is sound there. The solid between two sections is their hull, so curved, swollen and oval trunks are exact. A fork splits a tree into stems.</p>
+      <p>Positions can come from tape distances between trunks, solved by least squares with the misfit reported, and sections from a CSV file.</p>
+      <p>Beams keep the growth gap from the trunk over their whole height; a leaning trunk pushes the beam out. Where a trunk comes up through the deck, the joists stop at headers and the boards keep the gap.</p>
+    </div>
+    <figure><img src="img/canopy_organic.jpg" alt="A platform between an oval leaning oak and a forked beech"><figcaption><b>Measured trees.</b> An oval, leaning, curving oak and a forked beech.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band dark" id="carry"><div class="wrap">
+  <h2>How each tree carries the platform</h2>
+  <p>Chosen per tree. One tree is static and the rest float, so the trees can sway apart. Padded slings are not offered: anything left round a trunk girdles it.</p>
+  <div class="grid">
+    <figure><img src="img/canopy_static_bracket.jpg" alt="Static bracket on a tree attachment bolt" loading="lazy"><figcaption><b>Tree bolt (TAB).</b> Collar sunk as its maker says, the bracket on the perch.</figcaption></figure>
+    <figure><img src="img/canopy_floating_bracket.jpg" alt="Floating bracket" loading="lazy"><figcaption><b>Floating bracket.</b> Slotted along the beam on a slide plate.</figcaption></figure>
+    <figure><img src="img/canopy_cable_detail.jpg" alt="Cable suspension" loading="lazy"><figcaption><b>Cable.</b> The beam hangs plumb from a bolt higher up.</figcaption></figure>
+    <figure><img src="img/canopy_posts.jpg" alt="Posts round a trunk" loading="lazy"><figcaption><b>Posts.</b> No tree contact: posts on piers, knee and cross braces.</figcaption></figure>
+    <figure><img src="img/canopy_knee_braces.jpg" alt="Knee braces on one tree" loading="lazy"><figcaption><b>One tree.</b> Two beams held up by knee braces from a lower bolt.</figcaption></figure>
+    <figure><img src="img/canopy_three_trees.jpg" alt="Three trees with a triangle deck" loading="lazy"><figcaption><b>Three trees.</b> A beam outside each edge of the triangle.</figcaption></figure>
+  </div>
+  <p class="mute" style="margin-top:18px">Bolts and screws are chosen by maker and model, with the dimensions their makers publish: Treehouse Supplies TABs and CoreTAB, TreehouseBrackets.com, Garnier Limbs, and GTS tree screws with their ratings for softwood and hardwood.</p>
+</div></section>
+
+<section class="band" id="cabin"><div class="wrap">
+  <div class="two">
+    <div>
+      <h2>A cabin on the deck</h2>
+      <p>Sole and top plates, studs at 600, corner posts, a door and windows with king studs, lintels, sills and cripples, exterior boarding cut round the openings, and a gable or shed roof with rafters, roof boards and roofing.</p>
+      <p>A trunk inside the cabin passes through the roof: the rafters stop at trimmers round it and the roofing keeps the gap. The cabin's weight and the roof snow go into the load path.</p>
+      <p>No part overlaps another; only the bolts go into their own trunks, and FreeCAD drills the trunks for them.</p>
+    </div>
+    <figure><img src="img/canopy_house_framing.jpg" alt="The framing of the cabin walls and roof"><figcaption><b>The cabin framing.</b> Studs, openings and the gable roof.</figcaption></figure>
+  </div>
+  <div class="grid">
+    <figure><img src="img/canopy_roof_trunk.jpg" alt="A trunk through a shed roof" loading="lazy"><figcaption><b>A trunk through the roof.</b> Rafters stop at trimmers.</figcaption></figure>
+    <figure><img src="img/canopy_four_trees.jpg" alt="Four trees with a square deck" loading="lazy"><figcaption><b>Four trees.</b> A square deck, up a stair.</figcaption></figure>
+    <figure><img src="img/canopy_underneath.jpg" alt="Underneath the platform" loading="lazy"><figcaption><b>Underneath.</b> Beams, joists and the rim.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band dark" id="rules"><div class="wrap">
+  <h2>The rules, and where each comes from</h2>
+  <p>No treehouse standard exists: these are makers' and builders' published practice, with the source for each in the repository. The bill of materials gives the load on every bolt and post, the timber, hardware and footings, and warns where a rule is broken.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Rule</th><th>Value</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Rule">Tested failure loads, in oak</td><td data-l="Value">TAB 1x9 3,000 lb, 3x9 4,500 lb, 6x12 8,000 lb</td><td data-l="Source">Treehouse Supplies</td></tr>
+      <tr><td data-l="Rule">Safety factor</td><td data-l="Value">a warning under 2</td><td data-l="Source">Treehouse Supplies FAQ</td></tr>
+      <tr><td data-l="Rule">Design load</td><td data-l="Value">3.1 kPa plus the timber and steel</td><td data-l="Source">Treehouse Supplies FAQ</td></tr>
+      <tr><td data-l="Rule">Smallest trunk at a bolt</td><td data-l="Value">254 mm; 300 mm for one tree</td><td data-l="Source">Treehouse Supplies; thetreehouse.shop</td></tr>
+      <tr><td data-l="Rule">Growth gap</td><td data-l="Value">51 mm at beams and brackets</td><td data-l="Source">Nelson 2004</td></tr>
+      <tr><td data-l="Rule">Floating travel</td><td data-l="Value">50 mm each way, an assumption</td><td data-l="Source">no published figure</td></tr>
+      <tr><td data-l="Rule">Railing</td><td data-l="Value">1.1 m, balusters at most 100 mm apart</td><td data-l="Source">BFS 2024:9, BBR, IRC</td></tr>
+      <tr><td data-l="Rule">Stair</td><td data-l="Value">rise at most 197 mm, going at least 254 mm</td><td data-l="Source">IRC; BFS 2024:9</td></tr>
+      <tr><td data-l="Rule">Cables</td><td data-l="Value">breaking force over 5 x the load</td><td data-l="Source">EN 12385-4; DIN 1480</td></tr>
+      <tr><td data-l="Rule">Footings</td><td data-l="Value">700 mm deep; dig by hand near roots</td><td data-l="Source">BS 5837; ISA</td></tr>
+      <tr><td data-l="Rule">Roof snow</td><td data-l="Value">0.8 x ground snow up to 30 degrees</td><td data-l="Source">EN 1991-1-3; BFS 2024:6</td></tr>
+      <tr><td data-l="Rule">Swedish permits</td><td data-l="Value">area and ridge height against the limits</td><td data-l="Source">PBL, Boverket</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="presets"><div class="wrap">
+  <h2>Presets to start from</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Preset</th><th>Trees</th><th style="text-align:right">Deck top</th><th>Bolts</th><th style="text-align:right">Most on a bolt</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Preset">Two trees</td><td data-l="Trees">2 x 500 mm, 3.6 m apart</td><td class="n" data-l="Deck top">2.4 m</td><td data-l="Bolts">4 x TAB 3x9</td><td class="n" data-l="Most">8.5 kN</td></tr>
+      <tr><td data-l="Preset">Three trees, triangle deck</td><td data-l="Trees">480 to 520 mm, 3.6 m apart</td><td class="n" data-l="Deck top">2.6 m</td><td data-l="Bolts">6 x TAB 6x12</td><td class="n" data-l="Most">13.0 kN</td></tr>
+      <tr><td data-l="Preset">Four trees, square deck</td><td data-l="Trees">480 to 520 mm, 3 m square</td><td class="n" data-l="Deck top">2.8 m</td><td data-l="Bolts">4 x TAB 6x12</td><td class="n" data-l="Most">16.4 kN</td></tr>
+      <tr><td data-l="Preset">One tree, knee braces</td><td data-l="Trees">600 mm beech</td><td class="n" data-l="Deck top">2.2 m</td><td data-l="Bolts">4 x TAB 6x12</td><td class="n" data-l="Most">8.0 kN</td></tr>
+      <tr><td data-l="Preset">Two-tree house, cabin</td><td data-l="Trees">2 x 600 mm, 4.4 m apart</td><td class="n" data-l="Deck top">2.4 m</td><td data-l="Bolts">4 x TAB 6x12</td><td class="n" data-l="Most">17.3 kN</td></tr>
+      <tr><td data-l="Preset">One tree on posts</td><td data-l="Trees">550 mm birch, untouched</td><td class="n" data-l="Deck top">2.0 m</td><td data-l="Bolts">none, 4 posts</td><td class="n" data-l="Most">7.9 kN on a post</td></tr>
+      <tr><td data-l="Preset">Two trees, one on a cable</td><td data-l="Trees">520 and 500 mm, 4.2 m apart</td><td class="n" data-l="Deck top">2.4 m</td><td data-l="Bolts">4 x TAB 6x12</td><td class="n" data-l="Most">9.9 kN</td></tr>
+      <tr><td data-l="Preset">Organic trees, measured</td><td data-l="Trees">oval oak, forked beech</td><td class="n" data-l="Deck top">2.4 m</td><td data-l="Bolts">4 x TAB 6x12</td><td class="n" data-l="Most">9.3 kN</td></tr>
+    </tbody>
+  </table></div>
+  <p class="mute" style="margin-top:12px">Every value stays editable: tree positions and sections, each tree's attachment, the bolt, beam and joist sections, gaps, travel, railing, stair, cabin and ground snow.</p>
+</div></section>
+
+<section class="band dark" id="install"><div class="wrap two">
+  <div>
+    <h2>Install and use</h2>
+    <p>Put the repository folder in FreeCAD's <code>Mod</code> directory, or add the repository in the Addon Manager. Then switch to the <b>Canopy</b> workbench. Tested on FreeCAD 26.3.</p>
+    <pre>git clone https://github.com/sandbranch/FreeCAD-Canopy.git</pre>
+  </div>
+  <div>
+    <h3>Commands</h3>
+    <ul>
+      <li><b>Treehouse platform</b>: pick a preset.</li>
+      <li><b>Bill of materials</b>: bolt and post loads, timber by section and length, hardware, footings, notes and warnings, saved as CSV.</li>
+      <li>Measured trees: fill <code>Sections</code> (or a CSV file) and <code>TreeDistances</code> in the property view.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Checked, not assumed</h2>
+    <ul>
+      <li>111 pure tests, plus headless and GUI tests in FreeCAD.</li>
+      <li>Every pair of solids checked for overlap with OCCT booleans.</li>
+      <li>Bolt loads from a lever-rule estimate, enough to choose hardware.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Not done yet</h2>
+    <ul>
+      <li>No beam, joist or rafter span check, and no wind or sway analysis.</li>
+      <li>Sections from scanned trunks are possible in FreeCAD but not built.</li>
+      <li>In Sweden a tree house with a roof is a building: ask the municipality.</li>
+    </ul>
+    <p class="note">For planning and drawing. An arborist should look at the trees before anything is built.</p>
+  </div>
+</div></section>
+
+<footer class="band dark"><div class="wrap">
+  <div>
+    <h3>Canopy for FreeCAD</h3>
+    <p class="mute">LGPL-2.1-or-later. Source, issues and documentation on <a href="https://github.com/sandbranch/FreeCAD-Canopy">GitHub</a>.</p>
+  </div>
+  <div>
+    <h3>A sister workbench</h3>
+    <p class="mute"><a href="https://github.com/sandbranch/FreeCAD-Dome">Dome</a>: geodesic dome frameworks and timber dome houses.</p>
+  </div>
+</div></footer>
+</body>
+</html>

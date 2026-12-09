@@ -123,6 +123,46 @@ def shoot():
         t = [low.origin[i] + low.axis[i] * 500 for i in range(3)]
         look("canopy_knee_braces.png", (t[0], t[1], low.z + 500),
              (t[0] + low.axis[0] * 3200, t[1] + low.axis[1] * 3200, low.z + 700))
+        parts = {p.Kind: p for p in F.parts_of(c)}
+
+        def show(kind, on):
+            parts[kind].ViewObject.Visibility = on
+
+        cp = rebuild(Preset="Two-tree house with a cabin")
+        overview("canopy_house.png", cp, 1.15)
+        cx, cy = centre(cp)
+        look("canopy_house_back.png", (cx, cy, cp.spec.deck_height + 900),
+             (cx - 5200, cy + 6400, cp.spec.deck_height + 3200))
+        show("Sheathing", False)
+        show("Roofing", False)
+        look("canopy_house_framing.png", (cx, cy, cp.spec.deck_height + 1100),
+             (cx + 3600, cy - 4300, cp.spec.deck_height + 2600))
+        show("Roof", False)
+        look("canopy_house_walls.png", (cx, cy, cp.spec.deck_height + 900),
+             (cx - 3000, cy - 4200, cp.spec.deck_height + 3400))
+        for k in ("Sheathing", "Roofing", "Roof"):
+            show(k, True)
+
+        cp = rebuild(Preset="One tree on posts, round the trunk")
+        overview("canopy_posts.png", cp, 0.9)
+        look("canopy_posts_below.png", (0, 0, 900), (2600, -4200, 500))
+
+        cp = rebuild(Preset="Two trees, one on a cable")
+        overview("canopy_cable.png", cp)
+        b = next(x for x in cp.bolts if x.role == "cable")
+        col = b.column
+        look("canopy_cable_detail.png", (col[0], col[1], cp.spec.deck_height + 500),
+             (col[0] + 900 * b.axis[0] + 1500, col[1] + 2200 * b.axis[1], cp.spec.deck_height + 1300))
+
+        cp = rebuild(Preset="Organic trees, measured")
+        overview("canopy_organic.png", cp, 1.1)
+        look("canopy_organic_below.png", (2000, 150, cp.spec.deck_height - 300), (2800, -4300, 700))
+
+        cp = rebuild(Preset="One tree on posts, round the trunk", Cabin=True, Roof="shed", RoofPitch=15,
+                     CabinWidth=2400, CabinDepth=2400, BeamSpread=750, Overhang=500, DoorWall=3, TrunkAbove=4500,
+                     Tree1Diameter=450)
+        overview("canopy_roof_trunk.png", cp, 1.0)
+        look("canopy_roof_opening.png", (0, 0, cp.spec.deck_height + 2300), (1700, -2300, cp.spec.deck_height + 4300))
         log("CANOPY_GUI_OK")
     except Exception:
         log("EXCEPTION")

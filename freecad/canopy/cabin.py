@@ -379,7 +379,18 @@ def build_cabin(spec, z_deck, centre, e1, edges, obstacles):
                 if h0 < sl.lo or h1 > sl.hi:
                     continue               # the opening reaches the eave or the ridge
                 add(convex(_slab(e1, q0, q1) + rafter_pl + sl.plumb(h0, h1), ("trimmer", si, hi_, side)))
-            stops.append((h, left if left is not None else h["p0"], right if right is not None else h["p1"]))
+            # Side trimmers down the slope at the opening's sides, between the
+            # headers, so the roof boards stop close to the gap; where a full
+            # rafter already stands there, it takes their place.
+            stop = []
+            for side, (a0, a1, edge) in enumerate(((h["p0"] - hw, h["p0"], left), (h["p1"], h["p1"] + hw, right))):
+                if edge is not None and edge + hw / 2 > a0 and edge - hw / 2 < a1 or not P0 <= a0 <= a1 <= P1:
+                    stop.append(edge if edge is not None else (h["p0"] if side == 0 else h["p1"]))
+                    continue
+                add(convex(_slab(e1, a0, a1) + rafter_pl + sl.plumb(max(h["h0"], sl.lo), min(h["h1"], sl.hi)),
+                           ("trimmer", si, hi_, 2 + side)))
+                stop.append((a0 + a1) / 2)
+            stops.append((h, stop[0], stop[1]))
         # roof boards: strips up the slope, cut round the holes
         bt, bwid = ROOF_BOARD
         lay = sl.layer(RAFTER[1], RAFTER[1] + bt)
